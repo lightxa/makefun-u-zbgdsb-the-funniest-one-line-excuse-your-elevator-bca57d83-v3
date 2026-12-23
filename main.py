@@ -1,21 +1,37 @@
-"""Write the one-line elevator excuse to output/entry.txt."""
+"""Write a one-line first-person elevator excuse to output/entry.txt.
+
+The elevator narrates its own stop between floors. The entry is validated
+as a single non-empty line of at most 160 characters before writing.
+"""
+
 from pathlib import Path
 
-LINE = (
+ENTRY = (
     "I stopped between floors because the woman in 11A perfumes my sensor "
     "like it owes her money, and I need a moment to stop smelling like a "
     "duty-free ambush."
 )
+LIMIT = 160
+
+
+def validate(entry: str) -> None:
+    if not entry or entry != entry.strip():
+        raise ValueError("entry must be non-empty without outer whitespace")
+    if "\n" in entry or "\r" in entry:
+        raise ValueError("entry must be exactly one line")
+    if len(entry) > LIMIT:
+        raise ValueError(f"entry is {len(entry)} characters, over {LIMIT}")
+    if not entry.startswith("I "):
+        raise ValueError("entry must be first person as the elevator")
 
 
 def main() -> None:
-    assert LINE.strip() == LINE and LINE, "entry must be non-empty"
-    assert "\n" not in LINE and "\r" not in LINE, "entry must be one line"
-    assert len(LINE) <= 160, f"entry is {len(LINE)} chars, limit is 160"
-    output = Path(__file__).resolve().parent / "output" / "entry.txt"
+    validate(ENTRY)
+    output = Path(__file__).parent / "output" / "entry.txt"
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(LINE, encoding="utf-8")
-    print(f"{LINE} ({len(LINE)} chars)")
+    output.write_text(ENTRY + "\n", encoding="utf-8")
+    print(f"Wrote {len(ENTRY)} characters to {output}")
+    print("Entry validated as one first-person line within 160 characters.")
 
 
 if __name__ == "__main__":
